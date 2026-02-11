@@ -1,0 +1,16 @@
+function errorHandler(err, req, res, next) {
+  console.error(err);
+
+  if (err.statusCode) {
+    return res.status(err.statusCode).json({ message: err.message });
+  }
+
+  // Sequelize validation errors
+  if (err.name === 'SequelizeValidationError' || err.name === 'SequelizeUniqueConstraintError') {
+    return res.status(400).json({ message: err.errors[0].message });
+  }
+
+  return res.status(500).json({ message: 'Internal server error' });
+}
+
+module.exports = errorHandler;

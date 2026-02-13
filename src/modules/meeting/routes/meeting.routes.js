@@ -1,12 +1,19 @@
 const express = require('express');
-const controller = require('../interface/meeting.controller');
+const {
+  createMeeting,
+  getMeetingById,
+  updateMeeting,
+  deleteMeeting,
+  listMeetings
+} = require('../interface/meeting.controller');
+const { validateMeeting } = require('../dto/meeting.dto');
 
 const router = express.Router();
 
-router.post('/', controller.createMeeting);
-router.get('/', controller.listMeetings);
-router.get('/:id', controller.getMeeting);
-router.put('/:id', controller.updateMeeting);
-router.delete('/:id', controller.deleteMeeting);
+router.post('/', validateMeeting, createMeeting);
+router.get('/', listMeetings);
+router.get('/:id', getMeetingById);
+router.put('/:id', validateMeeting, updateMeeting);
+router.delete('/:id', deleteMeeting);
 
 module.exports = router;

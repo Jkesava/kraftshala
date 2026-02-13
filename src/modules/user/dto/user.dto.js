@@ -1,14 +1,13 @@
-function validateCreateUser(body) {
-  const errors = [];
-  if (!body.name) errors.push('name is required');
-  if (!body.email) errors.push('email is required');
+const validateUserCreate = (req, res, next) => {
+  const { name, email } = req.body;
 
-  if (errors.length) {
-    const error = new Error(errors.join(', '));
-    error.statusCode = 400;
-    throw error;
+  if (!name || !email) {
+    return res
+      .status(400)
+      .json({ message: 'name and email are required' });
   }
-}
 
-module.exports = { validateCreateUser };
+  next();
+};
 
+module.exports = { validateUserCreate };

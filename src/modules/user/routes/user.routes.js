@@ -1,9 +1,10 @@
 const express = require('express');
-const controller = require('../interface/user.controller');
+const { createUser, getUserById } = require('../interface/user.controller');
+const { validateUserCreate } = require('../dto/user.dto');
 
 const router = express.Router();
 
-router.post('/', controller.createUser);
-router.get('/:id', controller.getUser);
+router.post('/', validateUserCreate, createUser);
+router.get('/:id', getUserById);
 
 module.exports = router;

@@ -1,31 +1,24 @@
 require('dotenv').config();
 const app = require('./app');
 const sequelize = require('./config/database');
-const User = require('./modules/user/model/user.model');
-const Meeting = require('./modules/meeting/model/meeting.model');
-
-// set up associations
-User.hasMany(Meeting, { foreignKey: 'userId' });
-Meeting.belongsTo(User, { foreignKey: 'userId' });
+require('./modules/user/model/user.model');
+require('./modules/meeting/model/meeting.model');
 
 const PORT = process.env.PORT || 3000;
 
-async function start() {
+const start = async () => {
   try {
     await sequelize.authenticate();
-    console.log('DB connected');
+    console.log('Database connected');
 
-    // sync in dev; in real use, rely on migrations
-    await sequelize.sync();
-    console.log('Models synchronized');
+    await sequelize.sync(); // or use migrations only
 
     app.listen(PORT, () => {
-      console.log(`Server running on port ${PORT}`);
+      console.log(`Server listening on port ${PORT}`);
     });
-  } catch (err) {
-    console.error('Unable to start server:', err);
-    process.exit(1);
+  } catch (error) {
+    console.error('Failed to start server', error);
   }
-}
+};
 
 start();

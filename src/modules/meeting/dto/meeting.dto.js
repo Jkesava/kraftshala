@@ -1,27 +1,33 @@
-const { toDate } = require('../../../utils/date');
+const validateMeeting = (req, res, next) => {
+  const { title, userId, startTime, endTime } = req.body;
 
-function validateMeetingBody(body) {
-  const errors = [];
-
-  if (!body.userId) errors.push('userId is required');
-  if (!body.title) errors.push('title is required');
-  if (!body.startTime) errors.push('startTime is required');
-  if (!body.endTime) errors.push('endTime is required');
-
-  const start = toDate(body.startTime);
-  const end = toDate(body.endTime);
-
-  if (!start || !end) errors.push('startTime and endTime must be valid ISO dates');
-  if (start && end && start >= end) errors.push('startTime must be before endTime');
-
-  if (errors.length) {
-    const err = new Error(errors.join(', '));
-    err.statusCode = 400;
-    throw err;
+  if (!title || !userId || !startTime || !endTime) {
+    return res.status(400).json({
+      message: 'title, userId, startTime, and endTime are required'
+    });
   }
 
-  return { start, end };
-}
+  const start = new Date(startTime);
+  const end = new Date(endTime);
 
-module.exports = { validateMeetingBody };
+  if (Number.isNaN(start.getTime()) || Number.isNaN(end.getTime())) {
+    return res.status(400).json({ message: 'Invalid date format' });
+  }
 
+  if (start >= end) {
+    return res
+      .status(400)
+      .json({ message: 'startTime must be before endTime' });
+  }
+
+  req.validatedData = {
+    title,
+    userId,
+    startTime: start,
+    endTime: end
+  };
+
+  next();
+};
+
+module.exports = { validateMeeting };
